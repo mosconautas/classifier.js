@@ -1,13 +1,13 @@
-import { IEmbedding, IKnowledgeRepository, ITrainer } from "./ports";
+import { IEmbedding, IKnowledgeRepository } from "../ports";
 
-export class Trainer<T> implements ITrainer<T> {
+export class Trainer<T> {
     constructor(
         private readonly _embedder: IEmbedding,
         private readonly _repository: IKnowledgeRepository<T>,
         private readonly _dedupeThreshold: number = 0.97,
     ) {}
 
-    public async learn(input: ITrainer.Input<T>): Promise<void> {
+    public async learn(input: Trainer.Input<T>): Promise<void> {
         const embedding = await this._embedder.embed(input.text);
         const closest = await this._repository.closest(input.scope, embedding, input.label);
 
@@ -21,5 +21,14 @@ export class Trainer<T> implements ITrainer<T> {
             payload: input.payload,
             embedding: embedding,
         });
+    }
+}
+
+export namespace Trainer {
+    export interface Input<T> {
+        scope: string;
+        text: string;
+        label: T;
+        payload?: unknown;
     }
 }

@@ -1,5 +1,5 @@
-import { ClassifierContext, IClassifier, IClassifierStrategy, IEmbedding } from "./ports";
-import { Classification, RankedLabel } from "./value-object";
+import { ClassifierContext, IClassifier, IClassifierStrategy, IEmbedding } from "../ports";
+import { Classification, RankedLabel } from "../value-object";
 
 export class Classifier<T> implements IClassifier<T> {
     constructor(
