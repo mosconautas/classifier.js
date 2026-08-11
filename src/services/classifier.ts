@@ -1,11 +1,12 @@
-import { ClassifierContext, IClassifier, IClassifierStrategy, IEmbedding } from "./ports";
-import { Classification, RankedLabel } from "./value-object";
+import { config, IConfiguration } from "@mosconautas/config";
+import { ClassifierContext, IClassifier, IClassifierStrategy, IEmbedding } from "../ports";
+import { Classification, RankedLabel } from "../value-object";
 
 export class Classifier<T> implements IClassifier<T> {
     constructor(
-        private readonly _config: Classifier.Config,
         private readonly _embedder: IEmbedding,
         private readonly _strategies: readonly IClassifierStrategy<T>[],
+        private readonly _config: IConfiguration<Classifier.Config> = config(Classifier.DEFAULT_CONFIG),
     ) {}
 
     public async classify(text: string, scope: string): Promise<Classification<T>> {
@@ -33,17 +34,17 @@ export class Classifier<T> implements IClassifier<T> {
 
     private decide(query: string, ranked: RankedLabel<T>[]): Classification<T> {
         const top = ranked[0];
-        if (!top || top.confidence < this._config.threshold.low) {
+        if (!top || top.confidence < this._config.require("threshold.low")) {
             return Classification.unknown(query);
         }
 
         const runnerUp = ranked[1];
         const margin = runnerUp ? top.confidence - runnerUp.confidence : Number.POSITIVE_INFINITY;
 
-        const clearsHigh = top.confidence >= this._config.threshold.high;
-        const clearsMargin = margin >= this._config.minMargin;
+        const clearsHigh = top.confidence >= this._config.require("threshold.high");
+        const clearsMargin = margin >= this._config.require("minMargin");
 
-        const labels = ranked.slice(0, this._config.maxLabels);
+        const labels = ranked.slice(0, this._config.require("maxLabels"));
 
         return clearsHigh && clearsMargin
             ? Classification.matched(query, labels)
@@ -66,10 +67,7 @@ export namespace Classifier {
     }
 
     export const DEFAULT_CONFIG: Config = {
-        threshold: {
-            low: 0.45,
-            high: 0.65,
-        },
+        threshold: { low: 0.7, high: 0.82 },
         minMargin: 0.05,
         maxLabels: 3,
     };

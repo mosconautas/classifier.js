@@ -1,15 +1,15 @@
 {
-    "name": "plugins",
+    "name": "@mosconautas/classifier",
     "version": "0.0.1",
     "main": "src/index.ts",
     "types": "src/index.ts",
     "keywords": [],
     "author": "DouglasSerena",
-    "description": "This is a template for creating plugins for the mosconautas",
+    "description": "This is a template for creating classifier for the mosconautas",
     "license": "GPL-3.0",
     "repository": {
         "type": "git",
-        "url": "git@github.com:mosconautas/plugin.template.js.git"
+        "url": "git@github.com:mosconautas/classifier.js.git"
     },
     "scripts": {
         "build": "tsc -p tsconfig.build.json",
@@ -31,7 +31,11 @@
     },
     "dependencies": {
         "@mosconautas/caching": "^0.0.1-alpha.3",
+        "@mosconautas/config": "^0.0.1-alpha.3",
         "@mosconautas/crypto": "^0.0.1-alpha.4",
-        "@mosconautas/error": "^0.0.1-alpha.2"
+        "@mosconautas/data": "^0.0.1-alpha.6",
+        "@mosconautas/error": "^0.0.1-alpha.2",
+        "@mosconautas/llm": "^0.0.1-alpha.0",
+        "zod": "^4.4.3"
     }
 }

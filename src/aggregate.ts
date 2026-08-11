@@ -1,3 +1,4 @@
+import { Selector } from "@mosconautas/data";
 import { Neighbor, RankedLabel, StoredExample } from "./value-object";
 
 export interface Bucket<T> {
@@ -7,19 +8,23 @@ export interface Bucket<T> {
     evidence: StoredExample<T>[];
 }
 
-export function aggregate<T>(params: {
-    neighbors: Neighbor<T>[];
-    key: (label: T) => string;
+export async function aggregate<TEntity>(params: {
+    key: Selector<TEntity, string>;
+    neighbors: Neighbor<TEntity>[];
     floor: number;
     source: string;
-}): RankedLabel<T>[] {
-    const buckets = new Map<string, Bucket<T>>();
+}): Promise<RankedLabel<TEntity>[]> {
+    const buckets = new Map<string, Bucket<TEntity>>();
 
     for (const { example, similarity } of params.neighbors) {
-        if (similarity < params.floor) continue;
-        const key = params.key(example.label);
+        if (similarity < params.floor) {
+            continue;
+        }
+
+        const key = await params.key(example.label);
         const weight = similarity * Math.log1p(example.weight);
-        const bucket = buckets.get(key) ?? ({ label: example.label, maxSim: 0, mass: 0, evidence: [] } as Bucket<T>);
+        const bucket =
+            buckets.get(key) ?? ({ label: example.label, maxSim: 0, mass: 0, evidence: [] } as Bucket<TEntity>);
 
         bucket.maxSim = Math.max(bucket.maxSim, similarity);
         bucket.mass += weight;
@@ -31,7 +36,7 @@ export function aggregate<T>(params: {
     return [...buckets.values()]
         .map(
             (bucket) =>
-                new RankedLabel<T>({
+                new RankedLabel<TEntity>({
                     label: bucket.label,
                     mass: bucket.mass,
                     source: params.source,

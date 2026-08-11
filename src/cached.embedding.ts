@@ -1,4 +1,5 @@
 import { ICaching } from "@mosconautas/caching";
+import { IConfiguration } from "@mosconautas/config";
 import { IEmbedding } from "./ports";
 import { Embedding } from "./value-object";
 
@@ -7,7 +8,7 @@ export class CachedEmbedding implements IEmbedding {
         private readonly model: string,
         private readonly inner: IEmbedding,
         private readonly cache: ICaching,
-        private readonly timeToLiveInSeconds = 60 * 60 * 24 * 30,
+        private readonly config: IConfiguration<CachedEmbedding.Config>,
     ) {}
 
     public async embed(text: string): Promise<Embedding> {
@@ -19,7 +20,7 @@ export class CachedEmbedding implements IEmbedding {
 
         const embedding = await this.inner.embed(text);
         await this.cache.set(key, embedding, {
-            timeToLiveInSeconds: this.timeToLiveInSeconds,
+            timeToLiveInSeconds: this.config.getOrDefault("timeToLiveInSeconds", { defaultValue: undefined }),
             stringify: (embedding) => {
                 const props: Embedding.Props = {
                     model: embedding.model,
@@ -36,5 +37,11 @@ export class CachedEmbedding implements IEmbedding {
 
     public async embedMany(texts: string[]): Promise<Embedding[]> {
         return Promise.all(texts.map((t) => this.embed(t)));
+    }
+}
+
+export namespace CachedEmbedding {
+    export interface Config {
+        timeToLiveInSeconds?: number;
     }
 }
